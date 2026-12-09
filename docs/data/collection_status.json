@@ -212,10 +212,10 @@
       "wholesale_offers_count": 0
     },
     "kua3a": {
-      "attempted_at": "2026-12-09T07:14:51+00:00",
+      "attempted_at": "2026-12-09T21:46:52+00:00",
       "outcome": "success",
       "quality": "usable",
-      "offers_count": 38,
+      "offers_count": 13,
       "successful_channels": 2,
       "attempted_channels": 2,
       "channel_outcomes": [
@@ -223,21 +223,21 @@
           "id": 17,
           "coin_no": "yxb",
           "state": "ok",
-          "returned": 4,
-          "accepted": 4
+          "returned": 1,
+          "accepted": 1
         },
         {
           "id": 40,
           "coin_no": "yxb",
           "state": "ok",
-          "returned": 35,
-          "accepted": 35
+          "returned": 12,
+          "accepted": 12
         },
         {
           "id": 44,
           "coin_no": "unknown",
           "state": "mixed_category_unverified",
-          "returned": 30,
+          "returned": 18,
           "accepted": 0
         }
       ],
@@ -247,10 +247,10 @@
       "wholesale_offers_count": 0
     },
     "kua5": {
-      "attempted_at": "2026-12-09T07:15:04+00:00",
+      "attempted_at": "2026-12-09T21:47:01+00:00",
       "outcome": "success",
       "quality": "usable",
-      "offers_count": 38,
+      "offers_count": 32,
       "successful_channels": 2,
       "attempted_channels": 2,
       "channel_outcomes": [
@@ -265,14 +265,14 @@
           "id": 40,
           "coin_no": "yxb",
           "state": "ok",
-          "returned": 35,
-          "accepted": 35
+          "returned": 32,
+          "accepted": 32
         },
         {
           "id": 44,
           "coin_no": "unknown",
           "state": "mixed_category_unverified",
-          "returned": 30,
+          "returned": 17,
           "accepted": 0
         }
       ],
@@ -282,10 +282,10 @@
       "wholesale_offers_count": 0
     },
     "kua8": {
-      "attempted_at": "2026-12-09T07:15:16+00:00",
+      "attempted_at": "2026-12-09T21:47:11+00:00",
       "outcome": "success",
       "quality": "usable",
-      "offers_count": 38,
+      "offers_count": 23,
       "successful_channels": 2,
       "attempted_channels": 2,
       "channel_outcomes": [
@@ -293,21 +293,21 @@
           "id": 17,
           "coin_no": "yxb",
           "state": "ok",
-          "returned": 4,
-          "accepted": 4
+          "returned": 2,
+          "accepted": 2
         },
         {
           "id": 40,
           "coin_no": "yxb",
           "state": "ok",
-          "returned": 35,
-          "accepted": 35
+          "returned": 22,
+          "accepted": 22
         },
         {
           "id": 44,
           "coin_no": "unknown",
           "state": "mixed_category_unverified",
-          "returned": 30,
+          "returned": 18,
           "accepted": 0
         }
       ],
@@ -8702,41 +8702,6 @@
     ],
     "kua3a": [
       {
-        "attempted_at": "2026-11-30T02:59:09+00:00",
-        "outcome": "success",
-        "quality": "usable",
-        "offers_count": 39,
-        "successful_channels": 2,
-        "attempted_channels": 2,
-        "channel_outcomes": [
-          {
-            "id": 17,
-            "coin_no": "yxb",
-            "state": "ok",
-            "returned": 4,
-            "accepted": 4
-          },
-          {
-            "id": 40,
-            "coin_no": "yxb",
-            "state": "ok",
-            "returned": 35,
-            "accepted": 35
-          },
-          {
-            "id": 44,
-            "coin_no": "unknown",
-            "state": "mixed_category_unverified",
-            "returned": 30,
-            "accepted": 0
-          }
-        ],
-        "site_client_cookie_present": null,
-        "successful_retail_platforms": 2,
-        "contributing_retail_platforms": 2,
-        "wholesale_offers_count": 0
-      },
-      {
         "attempted_at": "2026-11-30T04:33:52+00:00",
         "outcome": "success",
         "quality": "usable",
@@ -10093,14 +10058,12 @@
         "successful_retail_platforms": 2,
         "contributing_retail_platforms": 2,
         "wholesale_offers_count": 0
-      }
-    ],
-    "kua5": [
+      },
       {
-        "attempted_at": "2026-11-30T02:59:19+00:00",
+        "attempted_at": "2026-12-09T21:46:52+00:00",
         "outcome": "success",
         "quality": "usable",
-        "offers_count": 39,
+        "offers_count": 13,
         "successful_channels": 2,
         "attempted_channels": 2,
         "channel_outcomes": [
@@ -10108,21 +10071,21 @@
             "id": 17,
             "coin_no": "yxb",
             "state": "ok",
-            "returned": 4,
-            "accepted": 4
+            "returned": 1,
+            "accepted": 1
           },
           {
             "id": 40,
             "coin_no": "yxb",
             "state": "ok",
-            "returned": 35,
-            "accepted": 35
+            "returned": 12,
+            "accepted": 12
           },
           {
             "id": 44,
             "coin_no": "unknown",
             "state": "mixed_category_unverified",
-            "returned": 30,
+            "returned": 18,
             "accepted": 0
           }
         ],
@@ -10130,7 +10093,9 @@
         "successful_retail_platforms": 2,
         "contributing_retail_platforms": 2,
         "wholesale_offers_count": 0
-      },
+      }
+    ],
+    "kua5": [
       {
         "attempted_at": "2026-11-30T04:34:03+00:00",
         "outcome": "success",
@@ -11495,14 +11460,12 @@
         "successful_retail_platforms": 2,
         "contributing_retail_platforms": 2,
         "wholesale_offers_count": 0
-      }
-    ],
-    "kua8": [
+      },
       {
-        "attempted_at": "2026-11-30T02:59:29+00:00",
+        "attempted_at": "2026-12-09T21:47:01+00:00",
         "outcome": "success",
         "quality": "usable",
-        "offers_count": 39,
+        "offers_count": 32,
         "successful_channels": 2,
         "attempted_channels": 2,
         "channel_outcomes": [
@@ -11517,14 +11480,14 @@
             "id": 40,
             "coin_no": "yxb",
             "state": "ok",
-            "returned": 35,
-            "accepted": 35
+            "returned": 32,
+            "accepted": 32
           },
           {
             "id": 44,
             "coin_no": "unknown",
             "state": "mixed_category_unverified",
-            "returned": 30,
+            "returned": 17,
             "accepted": 0
           }
         ],
@@ -11532,7 +11495,9 @@
         "successful_retail_platforms": 2,
         "contributing_retail_platforms": 2,
         "wholesale_offers_count": 0
-      },
+      }
+    ],
+    "kua8": [
       {
         "attempted_at": "2026-11-30T04:34:13+00:00",
         "outcome": "success",
@@ -12860,6 +12825,41 @@
             "coin_no": "unknown",
             "state": "mixed_category_unverified",
             "returned": 30,
+            "accepted": 0
+          }
+        ],
+        "site_client_cookie_present": null,
+        "successful_retail_platforms": 2,
+        "contributing_retail_platforms": 2,
+        "wholesale_offers_count": 0
+      },
+      {
+        "attempted_at": "2026-12-09T21:47:11+00:00",
+        "outcome": "success",
+        "quality": "usable",
+        "offers_count": 23,
+        "successful_channels": 2,
+        "attempted_channels": 2,
+        "channel_outcomes": [
+          {
+            "id": 17,
+            "coin_no": "yxb",
+            "state": "ok",
+            "returned": 2,
+            "accepted": 2
+          },
+          {
+            "id": 40,
+            "coin_no": "yxb",
+            "state": "ok",
+            "returned": 22,
+            "accepted": 22
+          },
+          {
+            "id": 44,
+            "coin_no": "unknown",
+            "state": "mixed_category_unverified",
+            "returned": 18,
             "accepted": 0
           }
         ],
