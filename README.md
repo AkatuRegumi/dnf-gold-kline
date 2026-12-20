@@ -7,7 +7,7 @@
 - GitHub Pages：<https://akaturegumi.github.io/dnf-gold-kline/>
 - 数据来源：[游戏达人比价网](https://www.yxdr.com/bijiaqi/dnf/youxibi/kua2)，公开挂牌（并非真实成交价）。
 - 跨区：跨一、跨二、跨三 A/B、跨四、跨五、跨六、跨七、跨八。完整 ID、链接在 `docs/data/regions.json` 中集中管理。
-- 采集：现有 GitHub Actions 采样组的 UTC 主时段为 :07、:27、:47，另新增 :17、:37、:57 作为对应组的备份触发（2026-11-18）；每轮三个跨区，同一跨区同一UTC小时只允许成功保存一条真实快照。双触发旨在将实际每日3～5条尽量提高到6～8条，**不保证达标，也不意味着采集目标改为每小时两条**；Github定时器仍可能连续漏跑。**新增 Cloudflare Workers 每小时 :05 触发一次 GitHub `workflow_dispatch(region=all)` 的部署模板，作为后续的主时钟；需要仓库维护者亲自设置 Cloudflare Secret 和启用开关，未部署前不影响现有 cron。**正式采集仍由 Playwright Chrome 渲染原网页DOM，不使用 OCR、不绕过平台接口、不依赖个人 Cookie。Cloudflare验证成功后再关闭 GitHub 三个旧 cron，避免双重调度。
+- 采集（2026-12-20优化）：保留 GitHub Actions 原有 UTC :07、:17、:27、:37、:47、:57 六个错峰定时机会，**任何一个成功触发都检查全部九跨区**，不再因某个分组任务漏执行而让另外六个跨区空等。每跨区每UTC小时最多访问一次正常成功报价；先检查已有快照，重复事件直接跳过。统一使用 GitHub Actions `queue: max` 串行积压队列（2026年5月支持），避免新任务顶掉旧 pending 任务。目标每跨区每天≥6～8条合格且分散的采样，**不是保证值，也不意味着每小时采六次**；GitHub `schedule` 本身仍可能漏触发。Cloudflare Workers `workflow_dispatch(region=all)` 模板仍保留，但默认关闭，未部署也不影响本方案。正式采集仍由 Playwright Chrome 渲染原网页DOM，不使用 OCR、不绕过平台接口、不依赖个人 Cookie。
 - 网页 DOM 中的 7881 报价可能混合普通金币与批发金币，暂时仅作为带来源计数的 `rendered_observation` 另存；正式K线和库存深度只使用已核实的普通币平台 UU898、DD373、YXB321（若有挂单）。待有可靠的普通/批发 DOM 区分类字段后，才能把 7881 纳入正式价格。此口径比网页“全部展示价”保守，不等于全平台最高价。
 - 线上浏览器无写入校验：`python -m collector.browser_collect --region kua2 --dry-run`。原接口采集器 `python -m collector.collect` 作为手工诊断保留，正式工作流不会同时运行两种抓取。
 - 历史数据：`docs/data/kua1.json` 至 `docs/data/kua8.json`（包括 `kua3a`/`kua3b`）。原先跨二的三条快照原样迁移到 `kua2.json`。
@@ -27,11 +27,13 @@
 
 [查看分阶段部署与密钥配置步骤](cloudflare/README.md)。Worker 代码 `cloudflare/hourly-dispatch.mjs`，配置 `cloudflare/wrangler.jsonc`，默认 `DISPATCH_ENABLED=false`。**提交代码不会自动部署Worker，也不代表Cloudflare已开启。**
 
-新采集器每次进入一个跨区前都会检查这一跨区本 UTC 小时是否已有成功保存的真实快照：已有则不打开游戏达人页面，也不写第二条。这也用于当前GitHub主/备cron错峰采样，并在未来Cloudflare Cron与GitHub定时并行验证期间防止重复数据；采集失败未形成行情时仍可在同小时重试。每次成功保存的历史仍按真实 `observed_at` 归类，不制造缺失小时的行情。
+采集器每次进入一个跨区前检查这一跨区本UTC小时是否已有真实快照：已有则不打开游戏达人页面，也不写第二条。即使六个定时任务都运行，每跨区每小时也最多成功采一次；失败未形成行情时仍允许同小时重新尝试。所有快照保持真实 `observed_at`，不制造缺失小时的行情。
+
+**可靠写入**：GitHub Actions 抓到的快照先保存在独立的 Runner 临时目录；提交时读取最新版 `origin/main`，由 `tools/merge_capture_staging.py` 根据初始快照校验历史、按真实时间追加新快照、遇到同小时已有远程记录时保留远程记录、独立合并最近40次诊断。最多重试三次远端非快进更新；不再 `git pull --rebase` 整份 JSON，避免抓取成功却丢在合并冲突中。测试 `tests/test_capture_reconciliation.py` 覆盖同小时重复、远程并发更新、诊断失败及原始历史不可变。
 
 ## 部署
 
-GitHub Pages：在 Settings → Pages 中设为 `main` 分支下的 `/docs`。仓库启用 Actions，工作流需要 contents:write 以提交真实行情记录。仅采集脚本或跨区配置更新时自动进行一次采样，平时每小时三个跨区组各有主/备两个定时机会、每次最多轮询三个跨区；同一跨区本小时已有快照时跳过该网页访问。备份定时不是增加真实请求上限，若 GitHub 仍漏触发，需考虑外部定时器。
+GitHub Pages：在 Settings → Pages 中设为 `main` 分支下的 `/docs`。仓库启用 Actions，工作流需要 contents:write 以提交真实行情记录。仅采集脚本、写入合并工具或跨区配置更新时自动进行一次采样，平时每小时六个错峰定时机会；任意一次成功触发都检查九跨区，已有本小时快照的跨区直接跳过。GitHub定时并不保证准时或全触发；若仍严重漏触发，再启用独立外部定时器。
 
 ## 本地运行（Python 3.11+；浏览器采集需安装 Playwright）
 

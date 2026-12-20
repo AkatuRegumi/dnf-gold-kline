@@ -1,34 +1,38 @@
 name: Capture DNF gold quote
 on:
   schedule:
-    # Two chances per UTC hour per disjoint group; each group still records
-    # at most one real quote per region per hour (see captured_this_hour).
-    # Backups improve odds when a scheduled GitHub event is dropped.
-    # GitHub can still miss BOTH events; this is not a guaranteed 6-8/day SLA.
-    # Select by cron identity, never by delayed runner wall-clock time.
-    - cron: '7 * * * *'  # group0 primary: kua1, kua3b, kua6
-    - cron: '17 * * * *' # group0 backup
-    - cron: '27 * * * *' # group1 primary: kua2, kua4, kua7
-    - cron: '37 * * * *' # group1 backup
-    - cron: '47 * * * *' # group2 primary: kua3a, kua5, kua8
-    - cron: '57 * * * *' # group2 backup
+    # Any received cron captures ALL nine regions. With three disjoint groups,
+    # a dropped cron previously lost a whole group of prices for that hour.
+    # Six offset opportunities/hour are a reliability hedge, NOT six visits
+    # per region: canonical collector skips an already-captured UTC hour.
+    # GitHub cron is best effort; missing hours are never backfilled.
+    - cron: '7 * * * *'
+    - cron: '17 * * * *'
+    - cron: '27 * * * *'
+    - cron: '37 * * * *'
+    - cron: '47 * * * *'
+    - cron: '57 * * * *'
   workflow_dispatch:
     inputs:
       region:
-        description: 'Capture a staggered group, all regions or one specific region'
+        description: 'All regions (default), or a specific region for diagnosis'
         type: choice
-        default: scheduled
-        options: [scheduled, all, kua1, kua2, kua3a, kua3b, kua4, kua5, kua6, kua7, kua8]
+        default: all
+        options: [all, kua1, kua2, kua3a, kua3b, kua4, kua5, kua6, kua7, kua8]
   push:
     branches: [main]
     paths:
       - 'collector/**'
+      - 'tools/merge_capture_staging.py'
       - 'docs/data/regions.json'
       - '.github/workflows/collect.yml'
 permissions:
   contents: write
 concurrency:
+  # One writer for every market, with FIFO queued pending runs (GitHub 2026).
+  # Never let a newer cron silently replace another pending cross-region run.
   group: dnf-price-history
+  queue: max
   cancel-in-progress: false
 jobs:
   capture:
@@ -44,31 +48,48 @@ jobs:
           python-version: '3.11'
       - name: Install Playwright for rendered page quotes
         run: python -m pip install --disable-pip-version-check playwright
-      - name: Collect independent snapshots for each region
+      - name: Capture real snapshots into isolated staging, not git checkout
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
-          REQUESTED_REGION: ${{ github.event.inputs.region || 'scheduled' }}
+          REQUESTED_REGION: ${{ github.event.inputs.region || 'all' }}
+          RUNNER_TMP: ${{ runner.temp }}
         run: |
-          selected="$REQUESTED_REGION"
-          if [ "$EVENT_NAME" = "schedule" ]; then
-            case "$EVENT_SCHEDULE" in
-              '7 * * * *'|'17 * * * *') selected=group0 ;;
-              '27 * * * *'|'37 * * * *') selected=group1 ;;
-              '47 * * * *'|'57 * * * *') selected=group2 ;;
-              *) echo "Unknown schedule: $EVENT_SCHEDULE" >&2; exit 1 ;;
-            esac
-          fi
-          python -m collector.browser_collect --region "$selected"
-      - name: Commit genuine data and collection health
+          set -euo pipefail
+          mkdir -p "$RUNNER_TMP/dnf-gold-base" "$RUNNER_TMP/dnf-gold-capture"
+          cp -a docs/data/. "$RUNNER_TMP/dnf-gold-base/"
+          cp -a docs/data/. "$RUNNER_TMP/dnf-gold-capture/"
+          # Every cron is one chance for all nine regions. Individual manual
+          # dispatches may still select one region for debugging.
+          python -m collector.browser_collect --region "$REQUESTED_REGION" --data-dir "$RUNNER_TMP/dnf-gold-capture"
+      - name: Reconcile captured quotes onto latest main and push safely
         if: ${{ always() && steps.checkout.outcome == 'success' }}
+        env:
+          RUNNER_TMP: ${{ runner.temp }}
         run: |
-          if git diff --quiet -- docs/data/; then
-            echo 'No new data'; exit 0
-          fi
+          set -euo pipefail
+          test -f "$RUNNER_TMP/dnf-gold-base/regions.json"
+          test -f "$RUNNER_TMP/dnf-gold-capture/regions.json"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A docs/data/
-          git commit -m 'data: append verified cross-region quote snapshots'
-          git pull --rebase origin main
-          git push
+          for attempt in 1 2 3; do
+            # Local changes live ONLY in runner staging. Never git-rebase a
+            # generated full-history JSON snapshot; it produces merge conflicts.
+            git fetch --quiet origin main
+            git reset --hard origin/main
+            python -m tools.merge_capture_staging \
+              --base "$RUNNER_TMP/dnf-gold-base" \
+              --captured "$RUNNER_TMP/dnf-gold-capture" \
+              --dest docs/data
+            git add -A docs/data/
+            if git diff --cached --quiet; then
+              echo "No new verified observations to commit"
+              exit 0
+            fi
+            git commit -m 'data: append verified cross-region quote snapshots'
+            if git push origin HEAD:main; then
+              echo "Verified captured observations committed"
+              exit 0
+            fi
+            echo "Remote main advanced during commit (attempt $attempt/3); re-reconcile on latest main"
+          done
+          echo "Could not commit real quotes after three safe reconciliation attempts" >&2
+          exit 1
