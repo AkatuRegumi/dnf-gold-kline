@@ -21937,6 +21937,66 @@
           "ratio_wan_per_cny": 96.2991
         }
       }
+    },
+    {
+      "observed_at": "2026-12-27T13:55:54+00:00",
+      "region": "kua6",
+      "source_url": "https://www.yxdr.com/bijiaqi/dnf/youxibi/kua6",
+      "source": "yxdr",
+      "capture_method": "rendered_dom",
+      "market": "listed_asks",
+      "quality": "partial",
+      "successful_channels": 1,
+      "attempted_channels": 1,
+      "failed_channels": 0,
+      "successful_retail_platforms": 1,
+      "contributing_retail_platforms": 1,
+      "channel_outcomes": [
+        {
+          "id": 17,
+          "coin_no": "yxb",
+          "state": "ok",
+          "returned": 4,
+          "accepted": 4
+        },
+        {
+          "id": 44,
+          "coin_no": "unknown",
+          "state": "mixed_category_unverified",
+          "returned": 30,
+          "accepted": 0
+        }
+      ],
+      "wholesale_observation": null,
+      "rendered_observation": {
+        "total_visible_rows": 34,
+        "validated_rows": 34,
+        "platform_counts": {
+          "17": 4,
+          "44": 30
+        },
+        "ambiguous_category_rows": 30,
+        "top_displayed_ratio": 97.561
+      },
+      "best_ratio": 96.2199,
+      "offers_count": 4,
+      "depth": {
+        "30000": {
+          "target_wan": 30000,
+          "quoted_cny": 311.83,
+          "ratio_wan_per_cny": 96.2051
+        },
+        "100000": {
+          "target_wan": 100000,
+          "quoted_cny": 1041.67,
+          "ratio_wan_per_cny": 95.9996
+        },
+        "120000": {
+          "target_wan": 120000,
+          "quoted_cny": 1250.7,
+          "ratio_wan_per_cny": 95.946
+        }
+      }
     }
   ]
 }
